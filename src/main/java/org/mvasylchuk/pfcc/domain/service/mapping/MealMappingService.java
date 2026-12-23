@@ -43,6 +43,7 @@ public class MealMappingService {
                 .orElseThrow(() -> new PfccException(FOOD_IS_NOT_FOUND));
 
         MealEntity result = new MealEntity();
+        result.setIngredients(new ArrayList<>());
         result.setId(mealDto.getId());
         result.setFood(food);
         result.setUser(userService.currentUser());
