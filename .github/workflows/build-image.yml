@@ -8,22 +8,24 @@ jobs:
     name: Send Notifications
     runs-on: ubuntu-22.04
     needs: build
+    if: ${{ always() }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Send TG notification
+        env:
+          IMAGE_VERSION: ${{ needs.build.outputs.version || 'unknown' }}
         run: |
           bash ./build/send-tg-notification.sh \
-            -t 'ghcr.io/yurii-vasylchuk/pfcalc-backend:${{ needs.build.outputs.version }}' \
+            -t "ghcr.io/yurii-vasylchuk/pfcalc-backend:${IMAGE_VERSION}" \
             '${{ secrets.TG_BOT_TOKEN }}' \
             '${{ secrets.TG_CHAT_ID }}' \
             '${{ needs.build.result }}' \
             'PFCalc Backend'
 
   build:
-    continue-on-error: true # Send notifications even if build fails
     outputs:
       version: "${{ steps.meta.outputs.version }}"
     permissions:
